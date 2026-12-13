@@ -17,7 +17,7 @@ module.exports = defineConfig({
     }
   },
   webServer: {
-    command: 'python -m http.server 8888 --bind 127.0.0.1 --directory _output',
+    command: 'python scripts/serve.py',
     cwd: __dirname,
     url: 'http://127.0.0.1:8888/lab/',
     timeout: 120_000,

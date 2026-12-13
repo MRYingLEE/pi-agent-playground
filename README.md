@@ -52,14 +52,38 @@ and test-only JupyterLite/kernel dependencies, then run the test suite:
 python -m pip install '.[test]'
 jlpm install
 cd ui-tests
-jlpm playwright install chromium
 jlpm test
 ```
 
-The integration test selects JavaScript (IFrame) explicitly and exercises cell
-creation and execution through the registered Jupyter AI command tools. The
-JupyterLite and JavaScript kernel packages are test-only dependencies; the
-Python package does not depend on either one.
+The integration test selects JavaScript (IFrame) explicitly and initializes
+the Pi SDK in the kernel without opening Jupyter Chat. The JupyterLite,
+JavaScript kernel, and SDK bundle dependencies are test-only; the Python
+package does not depend on them.
+
+## Migrated notebook examples
+
+The notebooks from `javascript-kernel/examples/pi-sdk/` and
+`examples/pi-agent-tools-manual-test.ipynb` are included in the JupyterLite test
+site as a Pi SDK developer playground. A test-only browser ESM bundle of
+`@earendil-works/pi-coding-agent@1.9.1` is generated locally for the JavaScript
+(IFrame) kernel. These SDK sessions are separate from the page-context Pi
+persona and do not use Jupyter Chat, `JupyterKernelHost`, workspace files,
+shell commands, or JupyterLab commands. Built-in filesystem and shell tools
+are disabled by default; use custom in-memory tools for kernel experiments.
+The optional Agnes key prompt stores its key only in the in-memory credential
+store and never in notebook source or files.
+
+To build and serve the site with the migrated notebooks:
+
+```bash
+python -m pip install '.[test]'
+jlpm install
+cd ui-tests
+jlpm build
+jlpm start
+```
+
+Open `http://127.0.0.1:8888/lab/` while `jlpm start` is running.
 
 ## Python dependencies
 

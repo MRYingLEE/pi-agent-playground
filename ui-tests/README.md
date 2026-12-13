@@ -1,12 +1,10 @@
 # Playwright smoke test
 
 The test site is a temporary JupyterLite build that includes the published
-`@jupyter-ai/pi-lite` composition and the separate JavaScript (IFrame) kernel.
-`jupyter-lite.json` exposes the app object to this test only. The test selects
-the IFrame kernelspec explicitly, verifies the Pi persona, then uses the
-registered Jupyter AI `discover_commands` and `execute_command` tools to add and
-run a cell. It exercises the command tools Pi bridges without sending a model
-request, so it does not require an API key.
+`@jupyter-ai/pi-lite` composition, migrated SDK notebooks, the JavaScript
+(IFrame) kernel, and a test-only browser bundle of Pi SDK 1.9.1. The Playwright
+test opens the kernel SDK playground, initializes an in-memory Pi session, and
+does not open Jupyter Chat or call a model.
 
 Install the Python test dependencies and Node workspace dependencies, then run:
 
@@ -17,5 +15,6 @@ cd ui-tests
 jlpm test
 ```
 
-Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` if Chromium is installed outside Playwright's
-browser cache.
+The SDK bundle is generated from the exact npm packages in this workspace.
+Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` if Chromium is installed outside
+Playwright's browser cache.

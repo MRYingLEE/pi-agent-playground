@@ -6,6 +6,7 @@ _output/
 *.doit.db
 ui-tests/test-results/
 ui-tests/playwright-report/
+ui-tests/scripts/pi-sdk-bundle/dist/
 **/lib
 **/package.json
 !/package.json
