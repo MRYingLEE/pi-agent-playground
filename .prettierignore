@@ -1,0 +1,12 @@
+node_modules
+**/node_modules
+.venv*/
+_output/
+**/_output/
+*.doit.db
+ui-tests/test-results/
+ui-tests/playwright-report/
+**/lib
+**/package.json
+!/package.json
+jupyter_ai_pi_kernel

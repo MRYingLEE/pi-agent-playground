@@ -1,0 +1,14 @@
+{
+  "name": "jupyter-ai-pi-kernel-ui-tests",
+  "version": "1.0.0",
+  "description": "JupyterLite Playwright smoke test for jupyter-ai-pi-kernel",
+  "private": true,
+  "scripts": {
+    "start": "python -m http.server 8888 --bind 127.0.0.1 --directory _output",
+    "test": "python -c \"from pathlib import Path; Path('.jupyterlite.doit.db').unlink(missing_ok=True)\" && jupyter lite build --lite-dir . --output-dir _output --apps lab --force && playwright test",
+    "test:update": "python -c \"from pathlib import Path; Path('.jupyterlite.doit.db').unlink(missing_ok=True)\" && jupyter lite build --lite-dir . --output-dir _output --apps lab --force && playwright test --update-snapshots"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.32.0"
+  }
+}

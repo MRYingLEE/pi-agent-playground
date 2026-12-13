@@ -1,0 +1,9 @@
+This distribution includes code from the published npm package
+@jupyter-ai/pi-lite@0.2.4:
+https://www.npmjs.com/package/@jupyter-ai/pi-lite
+
+Copyright (c) 2024, JupyterLite Contributors
+Copyright (c) 2024, Jeremy Tuloup
+
+The package is licensed under the BSD-3-Clause license. Its copyright notices,
+license conditions, and disclaimer are included in LICENSE.
