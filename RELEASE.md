@@ -27,12 +27,6 @@ Make sure to clean up all the development files before building the package:
 jlpm clean:all
 ```
 
-You could also clean up the local git repository:
-
-```bash
-git clean -dfX
-```
-
 To create a Python source package (`.tar.gz`) and the binary package (`.whl`) in the `dist/` directory, do:
 
 ```bash

@@ -1,12 +1,23 @@
 # Jupyter AI Pi Kernel
 
-A JupyterLab extension that composes the published
+This repository brings together a JupyterLab extension and a browser-based
+playground for Pi developers. The playground uses JupyterLite and the
+JavaScript (IFrame) kernel to explore the Pi Coding Agent SDK; it is currently
+built and served locally for development and integration testing, with no
+hosted deployment configured.
+
+The extension composes the published
 [`@jupyter-ai/pi-lite`](https://www.npmjs.com/package/@jupyter-ai/pi-lite)
 plugins to provide Pi as a Jupyter AI persona. Pi runs in the JupyterLab page
 context; notebook cells continue to use normal Jupyter kernel APIs. The
 JavaScript (IFrame) kernel is the baseline. Its code runs on the browser's main
 thread in a separate iframe global realm, so the extension does not rely on
 shared globals or access the iframe directly.
+
+The SDK playground notebooks are separate from the page-context Pi persona.
+They run a test-only browser bundle of the Pi SDK in the IFrame kernel and do
+not use Jupyter Chat, `JupyterKernelHost`, workspace files, shell commands, or
+JupyterLab commands.
 
 ## Relationship to `@jupyter-ai/pi-lite`
 
@@ -28,7 +39,7 @@ Python 3.11 or newer and Node.js installed, run:
 python -m pip install .
 ```
 
-This installs the prebuilt labextension and its Python runtime dependencies.
+This builds and installs the labextension and its Python runtime dependencies.
 To build a wheel:
 
 ```bash
@@ -60,11 +71,12 @@ the Pi SDK in the kernel without opening Jupyter Chat. The JupyterLite,
 JavaScript kernel, and SDK bundle dependencies are test-only; the Python
 package does not depend on them.
 
-## Migrated notebook examples
+## Pi SDK developer playground
 
-The notebooks from `javascript-kernel/examples/pi-sdk/` and
+The notebooks from `examples/pi-sdk/` and
 `examples/pi-agent-tools-manual-test.ipynb` are included in the JupyterLite test
-site as a Pi SDK developer playground. A test-only browser ESM bundle of
+site. See the [Pi SDK notebook guide](./examples/pi-sdk/README.md) for what each
+example covers and its runtime boundaries. A test-only browser ESM bundle of
 `@earendil-works/pi-coding-agent@1.9.1` is generated locally for the JavaScript
 (IFrame) kernel. These SDK sessions are separate from the page-context Pi
 persona and do not use Jupyter Chat, `JupyterKernelHost`, workspace files,
