@@ -1,4 +1,4 @@
-name: Build
+name: Build and Publish
 
 on:
   push:
@@ -49,6 +49,58 @@ jobs:
         name: extension-artifacts
         path: dist/jupyter_ai_pi_kernel*
         if-no-files-found: error
+
+  publish-pages:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [build, test_isolated, integration-tests, check_links]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v6
+
+    - name: Base Setup
+      uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
+
+    - name: Download extension package
+      uses: actions/download-artifact@v4
+      with:
+        name: extension-artifacts
+
+    - name: Install site dependencies
+      run: |
+        python -m pip install \
+          "jupyterlab>=4.5.8,<5" \
+          "jupyterlite>=0.8,<0.9" \
+          "jupyterlite-javascript-kernel==0.4.0a5" \
+          jupyter_ai_pi_kernel*.whl
+
+    - name: Install UI test dependencies
+      working-directory: ui-tests
+      run: jlpm install
+
+    - name: Build the playground site
+      working-directory: ui-tests
+      run: jlpm build
+
+    - name: Configure GitHub Pages
+      uses: actions/configure-pages@v5
+
+    - name: Upload GitHub Pages artifact
+      uses: actions/upload-pages-artifact@v4
+      with:
+        path: ui-tests/_output
+
+    - name: Deploy to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@v4
 
   test_isolated:
     needs: build

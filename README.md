@@ -2,9 +2,8 @@
 
 This repository brings together a JupyterLab extension and a browser-based
 playground for Pi developers. The playground uses JupyterLite and the
-JavaScript (IFrame) kernel to explore the Pi Coding Agent SDK; it is currently
-built and served locally for development and integration testing, with no
-hosted deployment configured.
+JavaScript (IFrame) kernel to explore the Pi Coding Agent SDK. CI publishes it
+to GitHub Pages on pushes to `main`.
 
 The extension composes the published
 [`@jupyter-ai/pi-lite`](https://www.npmjs.com/package/@jupyter-ai/pi-lite)
