@@ -7,9 +7,9 @@
     "jupyterlab",
     "jupyterlab-extension"
   ],
-  "homepage": "https://github.com/MRYingLEE/jupyter-ai-pi-kernel",
+  "homepage": "https://github.com/MRYingLEE/pi-agent-playground",
   "bugs": {
-    "url": "https://github.com/MRYingLEE/jupyter-ai-pi-kernel/issues"
+    "url": "https://github.com/MRYingLEE/pi-agent-playground/issues"
   },
   "license": "BSD-3-Clause",
   "author": {
@@ -25,7 +25,7 @@
   "style": "style/index.css",
   "repository": {
     "type": "git",
-    "url": "https://github.com/MRYingLEE/jupyter-ai-pi-kernel.git"
+    "url": "https://github.com/MRYingLEE/pi-agent-playground.git"
   },
   "workspaces": [
     "ui-tests"

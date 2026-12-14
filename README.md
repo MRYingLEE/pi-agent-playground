@@ -1,4 +1,4 @@
-# Jupyter AI Pi Kernel
+# Pi Agent Playground
 
 This repository brings together a JupyterLab extension and a browser-based
 playground for Pi developers. The playground uses JupyterLite and the
