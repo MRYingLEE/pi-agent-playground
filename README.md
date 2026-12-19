@@ -1,112 +1,118 @@
 # Pi Agent Playground
 
-This repository brings together a JupyterLab extension and a browser-based
-playground for Pi developers. The playground uses JupyterLite and the
-JavaScript (IFrame) kernel to explore the Pi Coding Agent SDK. CI publishes it
-to GitHub Pages on pushes to `main`.
+A JupyterLite playground for the Pi coding agent. It runs the
+[`@jupyter-ai/pi-lite`](https://github.com/jupyter-ai-contrib/jupyter-ai-pi-lite)
+persona of Jupyter AI in the browser and includes notebooks that use the Pi SDK
+in the JavaScript (IFrame) kernel. CI publishes it to GitHub Pages on pushes to
+`main`: https://mryinglee.github.io/pi-agent-playground/lab/
 
-The extension composes the published
-[`@jupyter-ai/pi-lite`](https://www.npmjs.com/package/@jupyter-ai/pi-lite)
-plugins to provide Pi as a Jupyter AI persona. Pi runs in the JupyterLab page
-context; notebook cells continue to use normal Jupyter kernel APIs. The
-JavaScript (IFrame) kernel is the baseline. Its code runs on the browser's main
-thread in a separate iframe global realm, so the extension does not rely on
-shared globals or access the iframe directly.
+This repository no longer has a JupyterLab extension of its own, and nothing is
+released. The site is built from Python wheels of two forks, pinned to commit
+SHAs (see [Pinned sources](#pinned-sources)).
 
-The SDK playground notebooks are separate from the page-context Pi persona.
+Pi runs in the JupyterLab page context. Notebook cells continue to use normal
+Jupyter kernel APIs. The JavaScript (IFrame) kernel is the baseline: its code
+runs on the browser's main thread in a separate iframe global realm, so the
+playground does not rely on shared globals or access the iframe directly.
+
+The SDK notebooks in `examples/` are separate from the page-context Pi persona.
 They run a test-only browser bundle of the Pi SDK in the IFrame kernel and do
 not use Jupyter Chat, `JupyterKernelHost`, workspace files, shell commands, or
 JupyterLab commands.
 
-## Relationship to `@jupyter-ai/pi-lite`
+## Pinned sources
 
-This project depends on the published `@jupyter-ai/pi-lite` **0.2.4** package
-and re-exports its plugin array unchanged. It does not fork, patch, or vendor
-that package's source. The npm dependency is pinned to exactly `0.2.4`; change
-the pin only as a deliberate upgrade after reviewing upstream compatibility.
+| File | Pins | Used for |
+| --- | --- | --- |
+| `integration.lock` | `MRYingLEE/jupyter-ai-pi-lite` at `ffeb96144b4f89c114e77d6fbba0916b118294b7` (`xeus-x-integration`) | the `jupyter-ai-pi-lite` wheel (`@jupyter-ai/pi-lite`) |
+| `site/integration.lock` | `MRYingLEE/ai` (the `jupyter-ai-lite` fork) at `e1210fdb270dfa35e639ce5937c08c41cedb083b` (`xeus-x-integration`) | the `jupyter-ai-agent-lite` wheel (`@jupyter-ai/agent-lite`) |
+| `site/requirements.txt` | the shared JupyterLite environment: JupyterLab, JupyterLite, and the other Jupyter AI packages | the site's Python dependencies |
 
-Do not install this extension alongside the `jupyter-ai-pi-lite` Python
-package. Both register the same `@jupyter-ai/pi-lite:*` plugin IDs, and JupyterLab
-requires plugin IDs to be unique.
+The `jupyter-ai-lite` pin in `site/integration.lock` is **shared with
+`ai-agent-playground`**, which keeps the same SHA in its own `integration.lock`.
+Both playgrounds therefore load one identical `@jupyter-ai/agent-lite` build.
+When you change it here, change it in `ai-agent-playground` in the same step.
 
-## Install from source
+The lock files hold full commit SHAs only, and they are read by shell. Bumping
+a pin is a deliberate commit. To bump one:
 
-The Python package is not published. From a clone of this repository, with
-Python 3.11 or newer and Node.js installed, run:
+1. Set the new full SHA in the lock file. Use a commit that exists on the fork's
+   `xeus-x-integration` branch.
+2. Rebuild the wheels and run the tests (see [Build and test](#build-and-test)).
+3. Commit the change. The `jupyter-ai-lite` SHA also goes into
+   `ai-agent-playground/integration.lock` in the same change.
 
-```bash
-python -m pip install .
-```
+The shared `site/requirements.txt` pins `jupyterlab` and `jupyterlite-core`
+exactly, so that a fresh resolve does not change the published site. Bump them
+only on purpose.
 
-This builds and installs the labextension and its Python runtime dependencies.
-To build a wheel:
+## Build and test
 
-```bash
-python -m pip install build
-python -m build
-```
-
-## Development
-
-```bash
-python -m pip install -e '.[dev]'
-jlpm install
-jlpm lint:check
-jlpm build:prod
-```
-
-For Playwright integration tests, install the shared site environment, the
-UI-test workspace dependencies, then run the test suite:
+Build the two wheels from the pinned commits, install them with the shared
+requirements in one pip call, then run the tests from the repository root. The
+wheels are built with upstream's own commands (`jlpm install`, then
+`python -m build`), so Node.js and `jlpm` must be available.
 
 ```bash
-python -m pip install -r site/requirements.txt
-python -m pip install .
+python -m pip install build jupyterlab
+set -a; . ./site/integration.lock; . ./integration.lock; set +a
+site/build-wheels.sh "https://github.com/${JUPYTER_AI_LITE_REPO}.git" "$JUPYTER_AI_LITE_REF" wheels python/jupyter-ai-agent-lite
+site/build-wheels.sh "https://github.com/${JUPYTER_AI_PI_LITE_REPO}.git" "$JUPYTER_AI_PI_LITE_REF" wheels python/jupyter-ai-pi-lite
+python -m pip install -r site/requirements.txt wheels/*.whl
 jlpm install
 cd ui-tests
 jlpm test
 ```
 
-The integration test selects JavaScript (IFrame) explicitly and initializes
-the Pi SDK in the kernel without opening Jupyter Chat. The JupyterLite,
-JavaScript kernel, and SDK bundle dependencies are test-only; the Python
-package does not depend on them. They are listed in `site/requirements.txt`,
-which is the only place the site pins are defined.
+`site/build-wheels.sh` takes `<repo-url> <sha> <outdir> <pkg-subdir>...`. To
+build from a local checkout instead of GitHub, set `JUPYTER_SRC_DIR` to its path.
+The script then warns if that checkout is not at the pinned SHA, and it does not
+fetch anything.
 
-## Pi SDK developer playground
+`jlpm test` builds the site into `ui-tests/_output` and runs the Playwright
+tests against it. The build fails if the pi-lite agent schema is missing, or if
+the retired `jupyter-ai-pi-kernel` wrapper is in the site. Serve the built site
+locally with `cd ui-tests && jlpm start`, then open
+`http://127.0.0.1:8888/lab/`.
 
-The notebooks from `examples/pi-sdk/` and
-`examples/pi-agent-tools-manual-test.ipynb` are included in the JupyterLite test
-site. See the [Pi SDK notebook guide](./examples/pi-sdk/README.md) for what each
-example covers and its runtime boundaries. A test-only browser ESM bundle of
-`@earendil-works/pi-coding-agent@1.9.1` is generated locally for the JavaScript
-(IFrame) kernel. These SDK sessions are separate from the page-context Pi
-persona and do not use Jupyter Chat, `JupyterKernelHost`, workspace files,
-shell commands, or JupyterLab commands. Built-in filesystem and shell tools
-are disabled by default; use custom in-memory tools for kernel experiments.
-The optional Agnes key prompt stores its key only in the in-memory credential
-store and never in notebook source or files.
+Install only `jupyter-ai-pi-lite` and `jupyter-ai-agent-lite`, through the
+wheels above. Do not also install `jupyter-ai-pi-lite-terminal` or the
+`jupyter-ai-lite` meta package. They would change the shared environment, and
+installing a second copy of a plugin ID fails at load time.
 
-To build and serve the site with the migrated notebooks:
+## Continuous integration
 
-```bash
-python -m pip install -r site/requirements.txt
-python -m pip install .
-jlpm install
-cd ui-tests
-jlpm build
-jlpm start
-```
+`.github/workflows/build-publish.yml` runs on pushes to `main`, pull requests,
+a weekly schedule, and on demand:
 
-Open `http://127.0.0.1:8888/lab/` while `jlpm start` is running.
+1. **build-wheels** builds the two wheels from the pinned SHAs and uploads them.
+2. **integration-tests** installs the shared requirements and the wheels in one
+   pass. It checks that `@jupyter-ai/pi-lite` and `@jupyter-ai/agent-lite` each
+   appear once as `OK` in `jupyter labextension list`, and that the retired
+   wrapper is absent. It runs the browser-bundle check and `jlpm test`.
+3. **check_links** checks the links in the repository.
+4. **publish-pages** deploys `ui-tests/_output` to GitHub Pages. Only on `main`.
+5. **drift** runs `scripts/check-drift.sh`. It is non-blocking, and it warns when
+   a pinned SHA is not the head of its fork's `xeus-x-integration` branch, or
+   when that branch is not based on the upstream `main` head.
 
-## Python dependencies
+The drift warning currently reports one known state, which is expected. The
+`jupyter-ai-pi-lite` fork branch `xeus-x-integration` is based on upstream
+commit `db734e3`, not on the current upstream `main` head `8dbfdf8` (0.2.6). It
+is pinned as it is, and it is not rebased (see SOLUTION_DESIGN.md §9, P6).
 
-The wheel depends on the shared Jupyter AI libraries used by the published
-Pi Lite extension. It intentionally does not depend on the `jupyter-ai-pi-lite`
-Python distribution.
+## Attribution
 
-## License and attribution
-
+The site includes the built code of `@jupyter-ai/pi-lite` and
+`@jupyter-ai/agent-lite`, both BSD-3-Clause. See [NOTICE](./NOTICE).
 This project is distributed under the BSD-3-Clause license; see [LICENSE](./LICENSE).
-The bundled JavaScript dependency `@jupyter-ai/pi-lite@0.2.4` is also licensed
-under BSD-3-Clause and retains its upstream copyright notices. See [NOTICE](./NOTICE).
+
+## Pi SDK playground
+
+The notebooks in [`examples/pi-sdk/`](./examples/pi-sdk/README.md) and
+`examples/pi-agent-tools-manual-test.ipynb` are included in the test site. A
+test-only browser ESM bundle of `@earendil-works/pi-coding-agent@1.9.1` is built
+locally for the JavaScript (IFrame) kernel by `ui-tests/scripts/pi-sdk-bundle`.
+Built-in filesystem and shell tools are disabled by default; use custom
+in-memory tools for kernel experiments. The optional Agnes key prompt stores its
+key only in the in-memory credential store, never in notebook source or files.

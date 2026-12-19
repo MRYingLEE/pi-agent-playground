@@ -1,7 +1,7 @@
 {
-  "name": "jupyter-ai-pi-kernel-ui-tests",
+  "name": "pi-agent-playground-ui-tests",
   "version": "1.0.0",
-  "description": "JupyterLite Playwright smoke test for jupyter-ai-pi-kernel",
+  "description": "JupyterLite Playwright tests for the Pi playground",
   "private": true,
   "scripts": {
     "build": "node scripts/build-test-site.mjs",
@@ -13,6 +13,9 @@
     "@earendil-works/pi-ai": "1.9.1",
     "@earendil-works/pi-coding-agent": "1.9.1",
     "@playwright/test": "^1.32.0",
-    "esbuild": "0.28.2"
+    "buffer": "^6.0.3",
+    "esbuild": "0.28.2",
+    "events": "^3.3.0",
+    "path-browserify": "^1.0.1"
   }
 }

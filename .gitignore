@@ -1,19 +1,15 @@
 *.bundle.*
-lib/
 node_modules/
 .venv*/
 _output/
 **/_output/
 *.doit.db
 *.log
-.eslintcache
-.stylelintcache
 *.egg-info/
 .ipynb_checkpoints
-*.tsbuildinfo
-jupyter_ai_pi_kernel/labextension
-# Version file is handled by hatchling
-jupyter_ai_pi_kernel/_version.py
+# Shared-site build inputs (SOLUTION_DESIGN.md §9)
+.integration/
+wheels/
 
 # Integration tests
 ui-tests/test-results/

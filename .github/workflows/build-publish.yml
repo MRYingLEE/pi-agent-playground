@@ -5,9 +5,16 @@ on:
     branches: main
   pull_request:
     branches: '*'
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  build-wheels:
+    name: Build integration wheels
     runs-on: ubuntu-latest
 
     steps:
@@ -17,117 +24,29 @@ jobs:
     - name: Base Setup
       uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
 
-    - name: Install dependencies
-      run: python -m pip install -U "jupyterlab>=4.0.0,<5"
+    - name: Install build tool and jlpm
+      run: python -m pip install build jupyterlab
 
-    - name: Lint the extension
+    - name: Build jupyter-ai-agent-lite and jupyter-ai-pi-lite
       run: |
         set -eux
-        jlpm
-        jlpm run lint:check
+        set -a
+        . ./site/integration.lock
+        . ./integration.lock
+        set +a
+        site/build-wheels.sh "https://github.com/${JUPYTER_AI_LITE_REPO}.git" "$JUPYTER_AI_LITE_REF" wheels python/jupyter-ai-agent-lite
+        site/build-wheels.sh "https://github.com/${JUPYTER_AI_PI_LITE_REPO}.git" "$JUPYTER_AI_PI_LITE_REF" wheels python/jupyter-ai-pi-lite
 
-    - name: Build the extension
-      run: |
-        set -eux
-        python -m pip install '.[dev]'
-
-        jupyter labextension list
-        jupyter labextension list 2>&1 | grep -ie "jupyter-ai-pi-kernel.*OK"
-        python -m jupyterlab.browser_check
-
-    - name: Package the extension
-      run: |
-        set -eux
-
-        pip install build
-        python -m build
-        pip uninstall -y "jupyter_ai_pi_kernel" jupyterlab
-
-    - name: Upload extension packages
+    - name: Upload wheels
       uses: actions/upload-artifact@v4
       with:
-        name: extension-artifacts
-        path: dist/jupyter_ai_pi_kernel*
+        name: integration-wheels
+        path: wheels/
         if-no-files-found: error
-
-  publish-pages:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [build, test_isolated, integration-tests, check_links]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    steps:
-    - name: Checkout
-      uses: actions/checkout@v6
-
-    - name: Base Setup
-      uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
-
-    - name: Download extension package
-      uses: actions/download-artifact@v4
-      with:
-        name: extension-artifacts
-
-    - name: Install site dependencies
-      run: |
-        python -m pip install -r site/requirements.txt jupyter_ai_pi_kernel*.whl
-
-    - name: Install UI test dependencies
-      working-directory: ui-tests
-      run: jlpm install
-
-    - name: Build the playground site
-      working-directory: ui-tests
-      run: jlpm build
-
-    - name: Configure GitHub Pages
-      uses: actions/configure-pages@v5
-
-    - name: Upload GitHub Pages artifact
-      uses: actions/upload-pages-artifact@v4
-      with:
-        path: ui-tests/_output
-
-    - name: Deploy to GitHub Pages
-      id: deployment
-      uses: actions/deploy-pages@v4
-
-  test_isolated:
-    needs: build
-    runs-on: ubuntu-latest
-
-    steps:
-    - name: Install Python
-      uses: actions/setup-python@v6
-      with:
-        python-version: '3.11'
-        architecture: 'x64'
-    - uses: actions/download-artifact@v4
-      with:
-        name: extension-artifacts
-    - name: Install and Test
-      run: |
-        set -eux
-        # Remove NodeJS, twice to take care of system and locally installed node versions.
-        sudo rm -rf $(which node)
-        sudo rm -rf $(which node)
-
-        pip install "jupyterlab>=4.0.0,<5" jupyter_ai_pi_kernel*.whl
-
-
-        jupyter labextension list
-        jupyter labextension list 2>&1 | grep -ie "jupyter-ai-pi-kernel.*OK"
-        python -m jupyterlab.browser_check --no-browser-test
 
   integration-tests:
     name: Integration tests
-    needs: build
+    needs: build-wheels
     runs-on: ubuntu-latest
 
     env:
@@ -140,46 +59,63 @@ jobs:
     - name: Base Setup
       uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
 
-    - name: Download extension package
+    - name: Download wheels
       uses: actions/download-artifact@v4
       with:
-        name: extension-artifacts
+        name: integration-wheels
+        path: wheels
 
-    - name: Install the extension
+    - name: Install the shared site requirements and the wheels in one pass
       run: |
         set -eux
-        python -m pip install -r site/requirements.txt jupyter_ai_pi_kernel*.whl
+        python -m pip install -r site/requirements.txt wheels/*.whl
 
-    - name: Install dependencies
+    - name: Check the labextensions
+      run: |
+        set -eux
+        jupyter labextension list
+        for ext in '@jupyter-ai/agent-lite' '@jupyter-ai/pi-lite'; do
+          count="$(jupyter labextension list 2>&1 | grep -c -- "$ext .*OK" || true)"
+          if [[ "$count" != "1" ]]; then
+            echo "expected $ext once and OK, found $count" >&2
+            exit 1
+          fi
+        done
+        if jupyter labextension list 2>&1 | grep -q 'jupyter-ai-pi-kernel'; then
+          echo "the retired jupyter-ai-pi-kernel wrapper is installed" >&2
+          exit 1
+        fi
+
+    - name: Check the browser bundle loads
+      run: python -m jupyterlab.browser_check --no-browser-test
+
+    - name: Install UI test dependencies
       working-directory: ui-tests
-      env:
-        PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
       run: jlpm install
 
-    - name: Set up browser cache
-      uses: actions/cache@v4
-      with:
-        path: |
-          ${{ github.workspace }}/pw-browsers
-        key: ${{ runner.os }}-${{ hashFiles('yarn.lock') }}
-
     - name: Install browser
+      working-directory: ui-tests
       run: jlpm playwright install chromium
-      working-directory: ui-tests
 
-    - name: Execute integration tests
+    - name: Build the playground site and execute the tests
       working-directory: ui-tests
-      run: |
-        jlpm test
+      run: jlpm test
 
-    - name: Upload Playwright Test report
+    - name: Upload Playwright report
       if: always()
       uses: actions/upload-artifact@v4
       with:
-        name: jupyter_ai_pi_kernel-playwright-tests
+        name: playwright-report
         path: |
           ui-tests/test-results
           ui-tests/playwright-report
+
+    - name: Upload site
+      uses: actions/upload-artifact@v4
+      with:
+        name: site
+        path: ui-tests/_output
+        if-no-files-found: error
 
   check_links:
     name: Check Links
@@ -189,3 +125,44 @@ jobs:
       - uses: actions/checkout@v6
       - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
       - uses: jupyterlab/maintainer-tools/.github/actions/check-links@v1
+
+  publish-pages:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [integration-tests, check_links]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+    - name: Download site
+      uses: actions/download-artifact@v4
+      with:
+        name: site
+        path: site
+
+    - name: Configure GitHub Pages
+      uses: actions/configure-pages@v5
+
+    - name: Upload GitHub Pages artifact
+      uses: actions/upload-pages-artifact@v4
+      with:
+        path: site
+
+    - name: Deploy to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@v4
+
+  drift:
+    name: Check pinned SHAs
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Compare the lock files with their forks and upstream
+        run: scripts/check-drift.sh

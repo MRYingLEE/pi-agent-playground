@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -36,6 +36,27 @@ run('jupyter', [
   '--force',
   '--contents=../examples'
 ]);
+
+// Build-time guard (SOLUTION_DESIGN.md §9, P2): the site must ship the pi-lite
+// agent schema from the installed jupyter-ai-pi-lite wheel, and must not contain
+// the retired wrapper extension.
+const agentSchema = resolve(
+  siteDir,
+  'extensions/@jupyter-ai/pi-lite/schemas/@jupyter-ai/pi-lite/agent.json'
+);
+if (!existsSync(agentSchema)) {
+  throw new Error(`missing pi-lite schema: ${agentSchema}`);
+}
+const siteConfig = JSON.parse(
+  readFileSync(resolve(siteDir, 'jupyter-lite.json'), 'utf8')
+)['jupyter-config-data'];
+const federatedNames = siteConfig.federated_extensions.map(ext => ext.name);
+if (!federatedNames.includes('@jupyter-ai/pi-lite')) {
+  throw new Error('@jupyter-ai/pi-lite is not a federated extension of the site');
+}
+if (federatedNames.includes('jupyter-ai-pi-kernel')) {
+  throw new Error('the retired jupyter-ai-pi-kernel wrapper is in the site');
+}
 
 const sdkDestination = resolve(
   siteDir,

@@ -1,9 +1,16 @@
-This distribution includes code from the published npm package
-@jupyter-ai/pi-lite@0.2.4:
-https://www.npmjs.com/package/@jupyter-ai/pi-lite
+This distribution includes code built from two forks of Jupyter AI Lite
+projects, both licensed under the BSD-3-Clause license. Their copyright notices,
+license conditions, and disclaimers are in the upstream LICENSE files.
 
-Copyright (c) 2024, JupyterLite Contributors
-Copyright (c) 2024, Jeremy Tuloup
+1. @jupyter-ai/pi-lite, from the jupyter-ai-pi-lite Python distribution, built
+   from the fork MRYingLEE/jupyter-ai-pi-lite at commit
+   ffeb96144b4f89c114e77d6fbba0916b118294b7 (branch xeus-x-integration).
+   Upstream: https://github.com/jupyter-ai-contrib/jupyter-ai-pi-lite
+   Copyright (c) 2024, JupyterLite Contributors
+   Copyright (c) 2024, Jeremy Tuloup
 
-The package is licensed under the BSD-3-Clause license. Its copyright notices,
-license conditions, and disclaimer are included in LICENSE.
+2. @jupyter-ai/agent-lite, from the jupyter-ai-agent-lite Python distribution,
+   built from the fork MRYingLEE/ai at commit
+   e1210fdb270dfa35e639ce5937c08c41cedb083b (branch xeus-x-integration).
+   Upstream: https://github.com/jupyterlab/jupyter-ai-lite
+   Copyright (c) JupyterLite Contributors

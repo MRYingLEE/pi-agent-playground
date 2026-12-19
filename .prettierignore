@@ -10,4 +10,3 @@ ui-tests/scripts/pi-sdk-bundle/dist/
 **/lib
 **/package.json
 !/package.json
-jupyter_ai_pi_kernel
