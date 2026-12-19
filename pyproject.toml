@@ -38,10 +38,6 @@ dynamic = ["version", "description", "authors", "urls", "keywords"]
 
 [project.optional-dependencies]
 dev = ["jupyter-builder>=1.2.2,<2"]
-test = [
-    "jupyterlite>=0.8,<0.9",
-    "jupyterlite-javascript-kernel==0.4.0a5",
-]
 
 [tool.hatch.version]
 source = "nodejs"

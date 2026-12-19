@@ -111,6 +111,8 @@ celerybeat-schedule
 
 # mkdocs documentation
 /site
+!/site/
+!/site/requirements.txt
 
 # mypy
 .mypy_cache/

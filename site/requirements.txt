@@ -1,0 +1,18 @@
+# Canonical JupyterLite site environment for the playgrounds.
+#
+# Install with: python -m pip install -r site/requirements.txt <jupyter_ai_pi_kernel wheel>
+#
+# jupyterlab and jupyterlite-core are pinned to the versions of the deployed
+# site (JupyterLab 4.6.7, appVersion 0.8.8), so that a fresh resolve does not
+# change the published output. Bump them deliberately.
+jupyterlab==4.6.7
+jupyterlite-core==0.8.8
+jupyterlite>=0.8,<0.9
+jupyterlite-javascript-kernel==0.4.0a5
+jupyter-ai-agent-lite>=0.22.0,<0.23
+jupyter-ai-persona-manager>=0.4.0,<0.5
+jupyter-chat-components>=0.7.0,<0.8
+jupyter-mcp-manager>=0.2.0,<0.3
+jupyter-secrets-manager>=0.5,<0.6
+jupyterlab-chat>=0.26.0,<0.27
+jupyterlab-ai-commands>=0.4.0,<0.5

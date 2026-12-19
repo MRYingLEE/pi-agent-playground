@@ -55,11 +55,12 @@ jlpm lint:check
 jlpm build:prod
 ```
 
-For Playwright integration tests, install the UI-test workspace dependencies
-and test-only JupyterLite/kernel dependencies, then run the test suite:
+For Playwright integration tests, install the shared site environment, the
+UI-test workspace dependencies, then run the test suite:
 
 ```bash
-python -m pip install '.[test]'
+python -m pip install -r site/requirements.txt
+python -m pip install .
 jlpm install
 cd ui-tests
 jlpm test
@@ -68,7 +69,8 @@ jlpm test
 The integration test selects JavaScript (IFrame) explicitly and initializes
 the Pi SDK in the kernel without opening Jupyter Chat. The JupyterLite,
 JavaScript kernel, and SDK bundle dependencies are test-only; the Python
-package does not depend on them.
+package does not depend on them. They are listed in `site/requirements.txt`,
+which is the only place the site pins are defined.
 
 ## Pi SDK developer playground
 
@@ -87,7 +89,8 @@ store and never in notebook source or files.
 To build and serve the site with the migrated notebooks:
 
 ```bash
-python -m pip install '.[test]'
+python -m pip install -r site/requirements.txt
+python -m pip install .
 jlpm install
 cd ui-tests
 jlpm build
