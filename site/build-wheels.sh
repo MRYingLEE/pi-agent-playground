@@ -10,8 +10,15 @@
 #
 # Source: if JUPYTER_SRC_DIR is set, that local checkout is used (for
 # development). Its HEAD is compared with <sha> and a mismatch only warns.
-# Otherwise <sha> is fetched shallowly into .integration/ and checked out
-# detached; any other HEAD is an error.
+# Otherwise <sha> is fetched shallowly into $BUILD_ROOT/<repo-name>-<sha> and
+# checked out detached; any other HEAD is an error.
+#
+# BUILD_ROOT is a fixed absolute path, /tmp/jupyter-ai-build, and does not
+# depend on the repository that runs this script. webpack bakes the absolute
+# source path into module IDs, so the labextension remoteEntry.<hash>.js name
+# depends on where the source is. One fixed path gives the same build in every
+# consumer (pi-agent-playground and ai-agent-playground, locally and in CI).
+# JUPYTER_SRC_DIR or JUPYTER_BUILD_ROOT give other paths, and so other hashes.
 # Build: `jlpm install` at the repository root, then
 # `python -m build <pkg> --outdir <outdir>` for each package.
 set -euo pipefail
@@ -30,7 +37,7 @@ if [[ ! "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
   exit 1
 fi
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+BUILD_ROOT="${JUPYTER_BUILD_ROOT:-/tmp/jupyter-ai-build}"
 mkdir -p "$OUTDIR"
 OUTDIR="$(cd "$OUTDIR" && pwd)"
 
@@ -42,7 +49,7 @@ if [[ -n "${JUPYTER_SRC_DIR:-}" ]]; then
   fi
 else
   NAME="$(basename "$REPO_URL" .git)"
-  SRC="$ROOT/.integration/$NAME-$SHA"
+  SRC="$BUILD_ROOT/$NAME-$SHA"
   if [[ ! -d "$SRC/.git" ]]; then
     rm -rf "$SRC"
     mkdir -p "$SRC"

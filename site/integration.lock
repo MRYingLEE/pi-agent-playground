@@ -1,8 +1,8 @@
 # jupyter-ai-lite source for jupyter-ai-agent-lite, shared by both playgrounds.
 # Full commit SHA only. Bump by a deliberate commit (SOLUTION_DESIGN.md §9).
-# Owned by this repository. Both playgrounds must use the same value, so that
-# @jupyter-ai/agent-lite is one identical build in each site. ai-agent-playground
-# keeps its own integration.lock with the same SHA; keep them in step.
+# Owned by this repository. ai-agent-playground has no copy: it reads this file
+# (and site/build-wheels.sh) at the commit pinned in its shared-env.lock, so both
+# sites load one identical @jupyter-ai/agent-lite build.
 # Source: xeus-x-integration of MRYingLEE/ai (upstream main + one docs commit, D3).
 JUPYTER_AI_LITE_REPO=MRYingLEE/ai
 JUPYTER_AI_LITE_REF=e1210fdb270dfa35e639ce5937c08c41cedb083b

@@ -29,9 +29,12 @@ JupyterLab commands.
 | `site/requirements.txt` | the shared JupyterLite environment: JupyterLab, JupyterLite, and the other Jupyter AI packages | the site's Python dependencies |
 
 The `jupyter-ai-lite` pin in `site/integration.lock` is **shared with
-`ai-agent-playground`**, which keeps the same SHA in its own `integration.lock`.
-Both playgrounds therefore load one identical `@jupyter-ai/agent-lite` build.
-When you change it here, change it in `ai-agent-playground` in the same step.
+`ai-agent-playground`**. That repository has no copy of it: it reads
+`site/integration.lock` and `site/build-wheels.sh` from this repository at the
+commit pinned in its `shared-env.lock`. Both playgrounds therefore load one
+identical `@jupyter-ai/agent-lite` build. After you change anything in `site/`,
+bump `shared-env.lock` in `ai-agent-playground`; its drift job warns until you
+do.
 
 The lock files hold full commit SHAs only, and they are read by shell. Bumping
 a pin is a deliberate commit. To bump one:
@@ -39,8 +42,8 @@ a pin is a deliberate commit. To bump one:
 1. Set the new full SHA in the lock file. Use a commit that exists on the fork's
    `xeus-x-integration` branch.
 2. Rebuild the wheels and run the tests (see [Build and test](#build-and-test)).
-3. Commit the change. The `jupyter-ai-lite` SHA also goes into
-   `ai-agent-playground/integration.lock` in the same change.
+3. Commit the change. For `site/integration.lock`, then bump
+   `ai-agent-playground/shared-env.lock` to the new commit.
 
 The shared `site/requirements.txt` pins `jupyterlab` and `jupyterlite-core`
 exactly, so that a fresh resolve does not change the published site. Bump them
@@ -68,6 +71,14 @@ jlpm test
 build from a local checkout instead of GitHub, set `JUPYTER_SRC_DIR` to its path.
 The script then warns if that checkout is not at the pinned SHA, and it does not
 fetch anything.
+
+Without `JUPYTER_SRC_DIR`, the script checks out each SHA under the fixed path
+`/tmp/jupyter-ai-build/<repo>-<sha>` (override with `JUPYTER_BUILD_ROOT`).
+webpack bakes the absolute source path into module IDs, so the
+`remoteEntry.<hash>.js` names depend on that path. A fixed path gives the same
+build in this repository and in `ai-agent-playground`, so both sites ship the
+same `@jupyter-ai/agent-lite` files. A local checkout or another build root gives
+other hashes.
 
 `jlpm test` builds the site into `ui-tests/_output` and runs the Playwright
 tests against it. The build fails if the pi-lite agent schema is missing, or if
