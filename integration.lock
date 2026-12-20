@@ -1,6 +1,7 @@
 # jupyter-ai-pi-lite source for the jupyter-ai-pi-lite wheel (SOLUTION_DESIGN.md §9, P2).
 # Full commit SHA only. Bump by a deliberate commit.
-# Source: xeus-x-integration of MRYingLEE/jupyter-ai-pi-lite (pinned at ffeb961; it is
-# not based on the current upstream main head, see the README).
+# Source: xeus-x-integration of MRYingLEE/jupyter-ai-pi-lite, rebased on upstream main
+# 8dbfdf8 (0.2.6). The pre-rebase head ffeb961 is kept as tag
+# xeus-x-integration-pre-rebase-ffeb961 so that older commits here still build.
 JUPYTER_AI_PI_LITE_REPO=MRYingLEE/jupyter-ai-pi-lite
-JUPYTER_AI_PI_LITE_REF=ffeb96144b4f89c114e77d6fbba0916b118294b7
+JUPYTER_AI_PI_LITE_REF=416a68428d5772c3037d6fc137c5509dc0413c61

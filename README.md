@@ -24,7 +24,7 @@ JupyterLab commands.
 
 | File | Pins | Used for |
 | --- | --- | --- |
-| `integration.lock` | `MRYingLEE/jupyter-ai-pi-lite` at `ffeb96144b4f89c114e77d6fbba0916b118294b7` (`xeus-x-integration`) | the `jupyter-ai-pi-lite` wheel (`@jupyter-ai/pi-lite`) |
+| `integration.lock` | `MRYingLEE/jupyter-ai-pi-lite` at `416a68428d5772c3037d6fc137c5509dc0413c61` (`xeus-x-integration`) | the `jupyter-ai-pi-lite` wheel (`@jupyter-ai/pi-lite`) |
 | `site/integration.lock` | `MRYingLEE/ai` (the `jupyter-ai-lite` fork) at `e1210fdb270dfa35e639ce5937c08c41cedb083b` (`xeus-x-integration`) | the `jupyter-ai-agent-lite` wheel (`@jupyter-ai/agent-lite`) |
 | `site/requirements.txt` | the shared JupyterLite environment: JupyterLab, JupyterLite, and the other Jupyter AI packages | the site's Python dependencies |
 
@@ -107,10 +107,10 @@ a weekly schedule, and on demand:
    a pinned SHA is not the head of its fork's `xeus-x-integration` branch, or
    when that branch is not based on the upstream `main` head.
 
-The drift warning currently reports one known state, which is expected. The
-`jupyter-ai-pi-lite` fork branch `xeus-x-integration` is based on upstream
-commit `db734e3`, not on the current upstream `main` head `8dbfdf8` (0.2.6). It
-is pinned as it is, and it is not rebased (see SOLUTION_DESIGN.md §9, P6).
+Both fork branches are based on their upstream `main` heads. The
+`jupyter-ai-pi-lite` branch was rebased onto upstream `8dbfdf8` (0.2.6). Its
+pre-rebase head `ffeb961`, which older commits of this repository pin, is kept
+in the fork as the tag `xeus-x-integration-pre-rebase-ffeb961`.
 
 ## Attribution
 

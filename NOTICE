@@ -4,7 +4,7 @@ license conditions, and disclaimers are in the upstream LICENSE files.
 
 1. @jupyter-ai/pi-lite, from the jupyter-ai-pi-lite Python distribution, built
    from the fork MRYingLEE/jupyter-ai-pi-lite at commit
-   ffeb96144b4f89c114e77d6fbba0916b118294b7 (branch xeus-x-integration).
+   416a68428d5772c3037d6fc137c5509dc0413c61 (branch xeus-x-integration).
    Upstream: https://github.com/jupyter-ai-contrib/jupyter-ai-pi-lite
    Copyright (c) 2024, JupyterLite Contributors
    Copyright (c) 2024, Jeremy Tuloup
